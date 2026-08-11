@@ -1,10 +1,10 @@
 export const swaggerSpec = {
   openapi: '3.0.0',
   info: {
-    title: 'Deliverable & Task Management API',
+    title: 'NexusFlow: Advanced Team & Task Management System API',
     version: '5.0.0',
     description:
-      'Backend REST API for Authentication, User Directory, Project Management, Core Task Board, Inter-Task Dependencies, Optimistic Concurrency Control, Client Data Masking, Cloudinary Attachment Integration, and Immutable Audit Trail Logs built with Bun, Hono & Prisma ORM v7.',
+      'NexusFlow is an advanced team & task management system for managing deliverables on medium-to-large cross-disciplinary teams (Product Management, UI/UX, Frontend, and Backend), while providing controlled and secure data visibility for Client Guests. It handles complex business logic such as State-Based & Attribute-Based Permissions (RBAC + ABAC), Inter-Task Dependency Chains, Optimistic Concurrency Control to prevent data conflicts, and Multi-Tenant Data Masking. Built with Bun, Hono & Prisma ORM v7.',
   },
   servers: [
     {

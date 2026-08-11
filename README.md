@@ -149,6 +149,16 @@ Di halaman Swagger UI, Anda dapat melihat dan mencoba seluruh endpoint API yang 
 
 ---
 
+## 📮 Dokumentasi Postman
+
+Selain Swagger UI, dokumentasi API juga tersedia di **Postman**:
+
+👉 **Postman Documentation**: [https://documenter.getpostman.com/view/30150423/2sBY4WoGR7](https://documenter.getpostman.com/view/30150423/2sBY4WoGR7)
+
+Di dokumentasi Postman Anda dapat menjelajahi koleksi request endpoint (Auth, User, Project, Task, Audit), melihat contoh request & response, serta mengimpornya langsung ke Postman untuk pengujian.
+
+---
+
 ## 🧪 Menjalankan Pengujian Otomatis (Testing)
 
 ```bash
@@ -196,7 +206,6 @@ nexus-flow-be/
 │   ├── endpoints/             # Test endpoint per modul (auth, users, projects, tasks, audit)
 │   ├── middlewares/           # Test middleware (auth, rbac, error handler)
 │   └── utils/                 # Test utility (jwt, password, ezfilter, response, dll)
-├── docs/                      # Dokumentasi spesifikasi internal (PRD)
 ├── README.md                  # Dokumentasi resmi proyek
 └── package.json               # Dependensi & script aplikasi
 ```
