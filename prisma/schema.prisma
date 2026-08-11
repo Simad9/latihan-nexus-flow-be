@@ -1,0 +1,176 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  // previewFeatures = ["driverAdapters"]
+  // Hapus baris output custom jika ada (misal: output = "../src/generated/prisma")
+}
+
+// =========================================================
+// ENUMS
+// =========================================================
+
+enum Role {
+  PM
+  INTERNAL
+  CLIENT
+}
+
+enum Department {
+  PRODUCT
+  UIUX
+  FRONTEND
+  BACKEND
+  CLIENT_GUEST
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  DO
+}
+
+// =========================================================
+// MODELS
+// =========================================================
+
+model User {
+  id         String     @id @default(uuid())
+  username   String     @unique
+  email      String     @unique
+  password   String // Hashed password
+  name       String
+  role       Role       @default(INTERNAL)
+  department Department @map("department")
+
+  // Relasi Project
+  createdProjects  Project[]        @relation("ProjectCreator")
+  internalProjects InternalMember[]
+  clientProjects   ClientMember[]
+
+  // Relasi Task & Audit
+  assignedTasks Task[]         @relation("TaskAssignee")
+  auditLogs     TaskAuditLog[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+
+  @@map("users")
+}
+
+model Project {
+  id          String  @id @default(uuid())
+  slug        String  @unique
+  title       String
+  description String? @db.Text
+  createdById String
+
+  // Relasi
+  createdBy       User             @relation("ProjectCreator", fields: [createdById], references: [id])
+  internalMembers InternalMember[]
+  clientMembers   ClientMember[]
+  tasks           Task[]
+  auditLogs       TaskAuditLog[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+
+  @@map("projects")
+}
+
+model InternalMember {
+  id        String   @id @default(uuid())
+  projectId String
+  userId    String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@map("internal_members")
+}
+
+model ClientMember {
+  id        String   @id @default(uuid())
+  projectId String
+  userId    String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@map("client_members")
+}
+
+model Task {
+  id              String     @id @default(uuid())
+  slug            String     @unique
+  title           String
+  description     String?    @db.Text
+  department      Department // Department penanggung jawab task
+  status          TaskStatus @default(TODO)
+  attachmentUrl   String? // Link bukti pengerjaan / file
+  isClientVisible Boolean    @default(false) // Data Masking Filter
+
+  // Concurrency / Race Condition Protection
+  version Int @default(1)
+
+  // Relasi Project & User
+  projectId  String
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assigneeId String?
+  assignee   User?   @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  // Relasi Many-to-Many Self Join untuk Task Dependencies
+  // Task ini membutuhkan task lain (Prerequisites)
+  dependencies TaskDependency[] @relation("TaskAsTarget")
+  // Task ini dibutuhkan oleh task lain (Dependents)
+  dependentOn  TaskDependency[] @relation("TaskAsPrerequisite")
+
+  // Relasi Log
+  auditLogs TaskAuditLog[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+
+  @@map("tasks")
+}
+
+model TaskDependency {
+  id             String @id @default(uuid())
+  taskId         String // Task yang terhambat/membutuhkan prasyarat
+  prerequisiteId String // Task yang harus SELESAI (DONE) terlebih dahulu
+
+  task         Task @relation("TaskAsTarget", fields: [taskId], references: [id], onDelete: Cascade)
+  prerequisite Task @relation("TaskAsPrerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, prerequisiteId])
+  @@map("task_dependencies")
+}
+
+model TaskAuditLog {
+  id            String   @id @default(uuid())
+  taskId        String
+  projectId     String
+  userId        String
+  action        String // "CREATE", "UPDATE_STATUS", "UPDATE_INFO", "DELETE"
+  changedColumn String? // Contoh: "status", "description", "title"
+  oldValue      String?  @db.Text
+  newValue      String?  @db.Text
+  createdAt     DateTime @default(now()) // Immutable (Tidak ada updatedAt)
+
+  // Relasi
+  task    Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("task_audit_logs")
+}

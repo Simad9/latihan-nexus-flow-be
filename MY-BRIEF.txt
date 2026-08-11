@@ -1,0 +1,29 @@
+Judul Project: "NexusFlow: Advanced Team & Task Management System"
+
+Deskripsi Singkat
+Sistem manajemen proyek dan alur kerja operasional untuk mengelola deliverables pada tim skala menengah hingga besar yang melibatkan lintas disiplin (Product Management, UI/UX, Frontend, dan Backend), sekaligus menyajikan visibilitas data yang terkontrol dan aman bagi pihak Client Guest.
+
+Sistem ini berfokus pada penanganan kompleksitas logika bisnis seperti State-Based & Attribute-Based Permissions, Inter-Task Dependency Chains, Optimistic Concurrency Control untuk mencegah konflik data, serta Multi-Tenant Data Masking.
+
+Fitur :
+- Dependency-Aware Task Board: Sistem papan tugas cerdas dengan pengunci otomatis. Jika Task A (UI Design) dan Task B (Backend API) adalah prasyarat untuk Task C (Frontend Slicing), maka Task C secara otomatis berstatus Blocked dan tidak dapat dikerjakan sampai Task A dan Task B berstatus Done.
+- Advanced Access Control (RBAC + ABAC + State-Based Rules):
+  * Product Manager (PM): Akses penuh ke proyek dan tugas, menentukan dependensi tugas, serta menandai visibilitas klien, namun tidak dapat mengubah status tugas menjadi Done.
+  * Internal Team (UI/UX, Frontend, Backend): Hanya dapat melihat detail tugas pada proyek yang ditugaskan, mengunggah lampiran kerja, dan mengubah status tugas yang menjadi tanggung jawabnya berdasarkan aturan prasyarat.
+  * Client Guest (Multi-Tenant Isolation): Isolasi data secara mutlak. Hanya dapat melihat metrik agregat proyek dan tugas yang secara eksplisit ditandai Client-Visible. Semua identitas tim internal, foto profil, dan riwayat komentar difilter secara otomatis di tingkat API.
+- Concurrency & Optimistic Locking: Penanganan Race Condition saat multiple user memperbarui data bersamaan (misal: PM mengubah deskripsi tugas saat Engineer mengubah status menjadi Done di detik yang sama) melalui mekanisme Optimistic Locking dan penolakan skenario konflik (409 Conflict).
+- Immutable Audit Trail & Soft Deletes: Seluruh penghapusan data bersifat non-destruktif (Soft Delete). Setiap perubahan field pada tugas dicatat secara permanen pada tabel Audit Log terpisah mencakup User ID, Timestamp, Changed Column, Old Value, dan New Value.
+- Standardized Query Contract: Dukungan fitur Filtering, Searching, Ranged Filter, dan Pagination yang terstandarisasi untuk pemrosesan query data backend secara efisien.
+- Daily Standup Auto-Summary: Fitur background job atau endpoint khusus untuk merangkum entitas Audit Log hari sebelumnya menjadi ringkasan JSON terstruktur mengenai tugas yang selesai dan yang terhambat per departemen.
+
+Arsitektur & Aturan Main
+- Backend Language & Runtime: TypeScript, Bun
+- HTTP Framework: Hono
+- ORM & Database: Prisma ORM, PostgreSQL
+- Authentication: JWT (jsonwebtoken)
+- Filtering Engine: @nodewave/prisma-ezfilter
+- Validation: Zod / DTO Validation
+- Frontend Framework: Next.js 16 (App Router)
+- UI & Styling: React 19, TypeScript (Strict), Tailwind CSS v4, Radix UI / shadcn
+- Data Fetching & State: TanStack Query v5, Axios, Zustand v5
+- Forms & Tooling: React Hook Form + Zod, Biome, Husky, Commitlint
